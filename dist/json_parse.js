@@ -251,18 +251,18 @@ const factory = (jsonc) => {
                     re.lastIndex = at;
                     const { index } = re.exec(text), digits = text.slice(at, index).replace(/_/gu, '');
                     if (digits) {
-                        const isBigInt = text.charAt(index) === 'n' && !/[\w$]/u.test(text.charAt(index + 1));
-                        if (isBigInt || !/[\w$]/u.test(text.charAt(index))) {
-                            const end = isBigInt ? index + 1 : index, num = parseInt(digits, base), msg = `${message} number`;
+                        const c = text.charAt(index), isBigInt = c === 'n' && !/[\w$]/u.test(text.charAt(index + 1));
+                        if (isBigInt || !/[\w$]/u.test(c)) {
+                            const end = isBigInt ? index + 1 : index, num = parseInt(digits, base), msg = `${message} number`, toStr = suggestString(text.slice(from, end), from, end);
                             if (!Number.isSafeInteger(num)) {
-                                error(msg, suggestString(text.slice(from, end), from, end));
+                                error(msg, toStr);
                             }
-                            const dec = {
+                            const toDecimal = {
                                 range: [at - 2, end],
                                 text: String(num),
                                 desc: 'Convert to decimal',
                             };
-                            error(msg, isBigInt ? [suggestString(text.slice(from, end), from, end), dec] : dec);
+                            error(msg, isBigInt ? [toStr, toDecimal] : toDecimal);
                         }
                     }
                 }

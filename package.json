@@ -35,23 +35,23 @@
 		"url": "git+https://github.com/bhsd-harry/jsonc-linter.git"
 	},
 	"scripts": {
-		"prepublishOnly": "npm run build",
-		"build": "tsc && npm run lint:dist && npm run size && eslint --no-inline-config --no-config-lookup -c eslint.dist.js dist/*.js",
+		"prepublishOnly": "node --run build",
+		"build": "tsc && node --run lint:dist && node --run size && eslint --no-inline-config --no-config-lookup -c eslint.dist.js dist/*.js",
 		"lint:dist": "tsc -p tsconfig.dist.json && tsc -p tsconfig.dist.json --module nodenext",
 		"lint:ts": "tsc --noEmit && tsc -p test/tsconfig.json --noEmit && oxlint && eslint --cache .",
 		"lint:md": "myMarkdownlint",
-		"lint": "npm run lint:ts && npm run lint:md",
+		"lint": "node --run lint:ts && node --run lint:md",
 		"migrate": "oxlint-migrate",
 		"test": "rm -rf test/dist/; tsc -p test/tsconfig.json && testUtil test/dist/*.test.js",
 		"size": "esbuild --minify dist/json_parse.js | mySize /dev/stdin 1"
 	},
 	"devDependencies": {
 		"@bhsd/browser": "^2.4.1",
-		"@bhsd/code-standard": "^5.4.0",
+		"@bhsd/code-standard": "^5.5.0",
 		"@bhsd/test-util": "^3.4.2",
 		"esbuild": "^0.28.2",
 		"eslint": "^10.17.0",
-		"oxlint": "^1.98.0",
+		"oxlint": "^1.99.0",
 		"typescript": "^6.0.3"
 	},
 	"engines": {
