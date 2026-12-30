@@ -332,19 +332,27 @@ const factory = (jsonc?: boolean) => {
 				}
 				if (re) {
 					re.lastIndex = at;
-					const {index} = re.exec(text)!;
-					if (index !== at && !isDigit(text.charAt(index))) {
-						const num = parseInt(text.slice(at, index).replace(/_/gu, ''), base);
-						error(
-							`${message!} number`,
-							Number.isSafeInteger(num)
-								? {
-									range: [at - 2, index],
-									text: String(num),
-									desc: 'Convert to decimal',
-								}
-								: suggestString(text.slice(from, index), from, index),
-						);
+					const {index} = re.exec(text)!,
+						digits = text.slice(at, index).replace(/_/gu, '');
+					if (digits) {
+						const isBigInt = text.charAt(index) === 'n' && !/[\w$]/u.test(text.charAt(index + 1));
+						if (isBigInt || !/[\w$]/u.test(text.charAt(index))) {
+							const end = isBigInt ? index + 1 : index,
+								num = parseInt(digits, base),
+								msg = `${message!} number`;
+							if (!Number.isSafeInteger(num)) {
+								error(msg, suggestString(text.slice(from, end), from, end));
+							}
+							const dec: QuickFix = {
+								range: [at - 2, end],
+								text: String(num),
+								desc: 'Convert to decimal',
+							};
+							error(
+								msg,
+								isBigInt ? [suggestString(text.slice(from, end), from, end), dec] : dec,
+							);
+						}
 					}
 				}
 			}

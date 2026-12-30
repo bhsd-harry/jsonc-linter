@@ -629,6 +629,15 @@ describe('quick fix', () => {
 		hasSuggestions('0o ', []);
 		hasSuggestions('0b12', []);
 		hasSuggestions('0O18', []);
+		hasSuggestions('0x10foo', []);
+		hasSuggestions('0x10na', []);
+		hasSuggestions('0x10N', []);
+		hasSuggestions('0xn', []);
+		hasSuggestions('0x_', []);
+		hasSuggestions('0x_n', []);
+		hasSuggestions('0x___n', []);
+		hasSuggestions('0b_n', []);
+		hasSuggestions('0o_n', []);
 	});
 	it('leading decimal point', () => {
 		hasSuggestions('-.1', {
@@ -755,6 +764,148 @@ describe('quick fix', () => {
 			text: '"9007199254740992n"',
 			desc: 'Convert to string',
 		});
+		hasSuggestions('0x10n', [
+			{
+				range: [0, 5],
+				text: '"0x10n"',
+				desc: 'Convert to string',
+			},
+			{
+				range: [0, 5],
+				text: '16',
+				desc: 'Convert to decimal',
+			},
+		]);
+		hasSuggestions('-0x10n', [
+			{
+				range: [0, 6],
+				text: '"-0x10n"',
+				desc: 'Convert to string',
+			},
+			{
+				range: [1, 6],
+				text: '16',
+				desc: 'Convert to decimal',
+			},
+		]);
+		hasSuggestions('0x1_0n', [
+			{
+				range: [0, 6],
+				text: '"0x1_0n"',
+				desc: 'Convert to string',
+			},
+			{
+				range: [0, 6],
+				text: '16',
+				desc: 'Convert to decimal',
+			},
+		]);
+		hasSuggestions('0b101n', [
+			{
+				range: [0, 6],
+				text: '"0b101n"',
+				desc: 'Convert to string',
+			},
+			{
+				range: [0, 6],
+				text: '5',
+				desc: 'Convert to decimal',
+			},
+		]);
+		hasSuggestions('-0b101n', [
+			{
+				range: [0, 7],
+				text: '"-0b101n"',
+				desc: 'Convert to string',
+			},
+			{
+				range: [1, 7],
+				text: '5',
+				desc: 'Convert to decimal',
+			},
+		]);
+		hasSuggestions('0o77n', [
+			{
+				range: [0, 5],
+				text: '"0o77n"',
+				desc: 'Convert to string',
+			},
+			{
+				range: [0, 5],
+				text: '63',
+				desc: 'Convert to decimal',
+			},
+		]);
+		hasSuggestions('-0o77n', [
+			{
+				range: [0, 6],
+				text: '"-0o77n"',
+				desc: 'Convert to string',
+			},
+			{
+				range: [1, 6],
+				text: '63',
+				desc: 'Convert to decimal',
+			},
+		]);
+		hasSuggestions('0x1fffffffffffffn', [
+			{
+				range: [0, 17],
+				text: '"0x1fffffffffffffn"',
+				desc: 'Convert to string',
+			},
+			{
+				range: [0, 17],
+				text: '9007199254740991',
+				desc: 'Convert to decimal',
+			},
+		]);
+		hasSuggestions('0x20000000000000n', {
+			range: [0, 17],
+			text: '"0x20000000000000n"',
+			desc: 'Convert to string',
+		});
+		hasSuggestions('0x20000000000001n', {
+			range: [0, 17],
+			text: '"0x20000000000001n"',
+			desc: 'Convert to string',
+		});
+		hasSuggestions('-0x20000000000001n', {
+			range: [0, 18],
+			text: '"-0x20000000000001n"',
+			desc: 'Convert to string',
+		});
+		hasSuggestions('[0x10n, 0b101n, 0o77n]', [
+			{
+				range: [1, 6],
+				text: '"0x10n"',
+				desc: 'Convert to string',
+			},
+			{
+				range: [1, 6],
+				text: '16',
+				desc: 'Convert to decimal',
+			},
+		]);
+		for (const sample of [
+			'0x10n',
+			'-0x10n',
+			'0x1_0n',
+			'0b101n',
+			'-0b101n',
+			'0o77n',
+			'-0o77n',
+			'0x20000000000001n',
+			'-0x20000000000001n',
+		]) {
+			const [{suggestions = []} = {}] = lintJSON(sample);
+			assert.ok(suggestions.length > 0, sample);
+			for (const {range: [start, end], text} of suggestions) {
+				assert.doesNotThrow(() => {
+					JSON.parse(sample.slice(0, start) + text + sample.slice(end));
+				}, sample);
+			}
+		}
 		hasSuggestions('[1null]', {
 			range: [2, 2],
 			text: ',',
