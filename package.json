@@ -1,6 +1,6 @@
 {
 	"name": "jsonc-linter",
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"description": "A lightweight JSON/JSONC linter with rich quick-fix suggestions.",
 	"keywords": [
 		"json",
@@ -46,7 +46,7 @@
 		"size": "esbuild --minify dist/json_parse.js | mySize /dev/stdin 1"
 	},
 	"devDependencies": {
-		"@bhsd/browser": "^2.4.1",
+		"@bhsd/browser": "^2.5.0",
 		"@bhsd/code-standard": "^5.5.0",
 		"@bhsd/test-util": "^3.4.2",
 		"esbuild": "^0.28.2",

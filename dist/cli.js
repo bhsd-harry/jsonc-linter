@@ -114,14 +114,17 @@ let values, positionals;
             maxLineChars = Math.max(maxLineChars, String(line).length);
             maxColChars = Math.max(maxColChars, String(column).length);
         }
-        for (const { message, severity, line, column } of problems) {
+        for (const { message, severity, line, column, suggestions } of problems) {
             if (severity === 'error') {
                 nErr++;
             }
             else {
                 nWarn++;
             }
-            console.error(`  ${styleText('dim', '%s:%s')}  %s  %s`, String(line).padStart(maxLineChars), String(column).padEnd(maxColChars), coloredSeverity(severity), message);
+            console.error(`  ${styleText('dim', '%s:%s')}  %s  %s`, String(line).padStart(maxLineChars), String(column).padEnd(maxColChars), coloredSeverity(severity), `${message}.${(suggestions === null || suggestions === void 0 ? void 0 : suggestions.length)
+                ? styleText('dim', ` Suggestion: ${suggestions.map(({ desc }) => desc[0].toLowerCase() + desc.slice(1))
+                    .join(', or ')}.`)
+                : ''}`);
         }
     }
     if (nErr || nWarn) {

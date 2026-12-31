@@ -1,4 +1,16 @@
 <!-- markdownlint-disable first-line-h1 line-length -->
+## 0.3.1
+
+*2027-01-01*
+
+**Added**
+
+- CLI usage now shows quick-fix hints for warnings and errors
+
+**Fixed**
+
+- Suggestions for non-decimal numbers with trailing `n` suffix ([BigInt](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/BigInt) literal in JavaScript)
+
 ## 0.3.0
 
 *2026-12-29*

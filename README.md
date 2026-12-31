@@ -116,7 +116,7 @@ following to your [`.pre-commit-config.yaml`](https://pre-commit.com/#adding-pre
 ```yaml
 repos:
   - repo: https://github.com/bhsd-harry/jsonc-linter
-    rev: v0.3.0
+    rev: v0.3.1
     hooks:
       - id: jsonc-linter
       ## Optional: CLI args

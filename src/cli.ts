@@ -141,7 +141,7 @@ let values: Options,
 			maxLineChars = Math.max(maxLineChars, String(line).length);
 			maxColChars = Math.max(maxColChars, String(column).length);
 		}
-		for (const {message, severity, line, column} of problems) {
+		for (const {message, severity, line, column, suggestions} of problems) {
 			if (severity === 'error') {
 				nErr++;
 			} else {
@@ -152,7 +152,17 @@ let values: Options,
 				String(line).padStart(maxLineChars),
 				String(column).padEnd(maxColChars),
 				coloredSeverity(severity),
-				message,
+				`${message}.${
+					suggestions?.length
+						? styleText(
+							'dim',
+							` Suggestion: ${
+								suggestions.map(({desc}) => desc[0]!.toLowerCase() + desc.slice(1))
+									.join(', or ')
+							}.`,
+						)
+						: ''
+				}`,
 			);
 		}
 	}

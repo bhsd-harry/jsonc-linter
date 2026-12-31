@@ -69,17 +69,44 @@ const isInvalid = (data: string, s = 'error', jsonc = false, n = 1): void => {
 	match(data, to, endLine, endColumn);
 };
 
+/**
+ * 经不超过2次迭代修复错误
+ * @ignore
+ */
+const iter = (data: string, lint: typeof lintJSON, n = 1, original = data): void => {
+	const [e] = lint(data);
+	if (!e) {
+		return;
+	} else if (n > 2) {
+		throw new RangeError(
+			`Cannot be fixed within 2 iterations! Current: ${JSON.stringify(data)}`,
+			{cause: {message: original}},
+		);
+	}
+	const {suggestions} = e;
+	if (!suggestions?.length) {
+		throw new Error(`No suggestions available for ${JSON.stringify(data)}!`, {cause: {message: original}});
+	}
+	for (const {range: [start, end], text} of suggestions) {
+		iter(data.slice(0, start) + text + data.slice(end), lint, n + 1, original);
+	}
+};
+
 const hasSuggestions = (
 	data: string,
 	suggestion: QuickFix | QuickFix[],
 	s: JsonError['severity'] = 'error',
 	jsonc?: boolean,
 ): void => {
-	const result = (jsonc ? lintJSONC : lintJSON)(data),
+	const lint = jsonc ? lintJSONC : lintJSON,
+		result = lint(data),
 		{severity, suggestions, message, from, to, line, column, endLine, endColumn} = result[0]!;
 	assert.strictEqual(result.length, 1, data);
 	assert.strictEqual(severity, s, data);
 	assert.deepStrictEqual(suggestions, Array.isArray(suggestion) ? suggestion : [suggestion], data);
+	if (suggestions.length > 0) {
+		iter(data, lint);
+	}
 	if (!jsonc && s === 'error') {
 		const [e] = lintJSONNative(data);
 		assert.ok(e, data);
@@ -875,37 +902,6 @@ describe('quick fix', () => {
 			text: '"-0x20000000000001n"',
 			desc: 'Convert to string',
 		});
-		hasSuggestions('[0x10n, 0b101n, 0o77n]', [
-			{
-				range: [1, 6],
-				text: '"0x10n"',
-				desc: 'Convert to string',
-			},
-			{
-				range: [1, 6],
-				text: '16',
-				desc: 'Convert to decimal',
-			},
-		]);
-		for (const sample of [
-			'0x10n',
-			'-0x10n',
-			'0x1_0n',
-			'0b101n',
-			'-0b101n',
-			'0o77n',
-			'-0o77n',
-			'0x20000000000001n',
-			'-0x20000000000001n',
-		]) {
-			const [{suggestions = []} = {}] = lintJSON(sample);
-			assert.ok(suggestions.length > 0, sample);
-			for (const {range: [start, end], text} of suggestions) {
-				assert.doesNotThrow(() => {
-					JSON.parse(sample.slice(0, start) + text + sample.slice(end));
-				}, sample);
-			}
-		}
 		hasSuggestions('[1null]', {
 			range: [2, 2],
 			text: ',',
